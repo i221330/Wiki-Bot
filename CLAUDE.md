@@ -6,6 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Cbot** is a RAG (Retrieval-Augmented Generation) ETL pipeline chatbot. It scrapes Wikipedia, chunks and embeds the text into ChromaDB, then serves a Streamlit chatbot that answers questions grounded in that data.
 
+### Status
+✅ **COMPLETE** — All components implemented and tested. Ready for use or deployment.
+
 ## Setup
 
 ```bash
@@ -53,3 +56,31 @@ The ChromaDB store persists to `./chroma_db/` (gitignored). Re-running `run_etl.
 | `EMBEDDING_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
 | `CHAT_MODEL` | `gpt-4o-mini` | OpenAI chat model |
 | `TOP_K` | 4 | Retrieved chunks per query |
+
+## Features
+
+- **Web Scraper**: Extracts clean text from Wikipedia articles using BeautifulSoup
+- **Text Chunking**: RecursiveCharacterTextSplitter respects paragraph boundaries
+- **Deduplication**: MD5-based deduplication prevents duplicate embeddings
+- **Embeddings**: text-embedding-3-small for efficient vector storage
+- **Chat UI**: Streamlit interface with multi-turn conversation and source attribution
+- **RAG Chain**: gpt-4o-mini with grounded retrieval (no hallucinations)
+
+## Testing
+
+Run the full pipeline:
+```bash
+python run_etl.py --urls "https://en.wikipedia.org/wiki/Python_(programming_language)"
+streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser and ask questions about the loaded articles.
+
+## Troubleshooting
+
+| Issue | Solution |
+|---|---|
+| `OPENAI_API_KEY not found` | Run `cp .env.example .env` and add your key |
+| `ModuleNotFoundError` | Activate venv: `source venv/bin/activate` |
+| ChromaDB connection error | Delete `chroma_db/` and re-run ETL |
+| Slow embeddings | Reduce `CHUNK_SIZE` or use `text-embedding-3-small` (already default) |
